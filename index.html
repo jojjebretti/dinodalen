@@ -35,6 +35,8 @@ button.carved svg{width:54%;height:54%;fill:currentColor;stroke:currentColor;fil
 @keyframes wiggle{35%{transform:translateY(-.1em) scale(1.12) rotate(12deg)}75%{transform:rotate(-26deg)}}
 .count{display:flex;flex-direction:column;align-items:center;gap:calc(.18 * var(--ui))}
 #score{min-width:2.44em;height:.94em}
+.health{display:flex;align-items:center;gap:calc(.085 * var(--ui))}
+#flagStatus svg{display:block;width:calc(.59 * var(--ui));filter:drop-shadow(0 2px 0 #57260b88)}
 #lives{display:flex;gap:calc(.046 * var(--ui));filter:drop-shadow(0 2px 0 #6716079c)}
 #lives svg{width:calc(.575 * var(--ui));transition:.17s}
 #lives svg.lost{filter:grayscale(.96) brightness(.66);opacity:.69;transform:scale(.88)}
@@ -69,7 +71,7 @@ button.carved svg{width:54%;height:54%;fill:currentColor;stroke:currentColor;fil
 #extra button,#extra a{color:#76380d;text-decoration:underline;text-underline-offset:3px;font-size:16px;padding:4px}
 [hidden]{display:none!important}
 @media (hover:hover){.carved:hover,.stage:hover,#actions button:hover{transform:scale(1.052)}}
-button.carved:active,.carved.pad.active,#jump.active{transform:translateY(.065em) scale(.96);filter:brightness(.93);box-shadow:0 2px #441c09,inset 0 -.05em .023em #d7812e}
+button.carved:not(.pad):active,.carved.pad.active,#jump.active{transform:translateY(.065em) scale(.96);filter:brightness(.93);box-shadow:0 2px #441c09,inset 0 -.05em .023em #d7812e}
 @media(max-aspect-ratio:1/1){
  :root{--ui:clamp(42px,10.5vw,70px);--edge:4vw;--button:min(17vw,12vh);--pad:2vw}
 
@@ -236,10 +238,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <header>
     <div class="count">
       <div id="score" role="status" class="carved"><div class="shell"></div><span aria-hidden="true"><b id="num">0</b><i>/</i>10</span></div>
+      <div class="health">
       <div id="lives" role="img" aria-label="Tre hjärtan">
       <svg viewBox="0 0 42 39" aria-hidden="true"><defs><linearGradient id="red" x1="0" y1="0" x2="0.3" y2="1"><stop stop-color="#ff8988"/><stop offset="0.44" stop-color="#ff3333"/><stop offset="1" stop-color="#bf0a17"/></linearGradient><g id="life"><path d="M21 36C7 27 2 21 2 13A10.7 10.7 0 0 1 21 6.4 10.7 10.7 0 0 1 40 13C40 22 33 28 21 36Z" fill="url(#red)" stroke="#65210d" stroke-width="3"/><path d="M8 13q.9-5.3 6.2-5.5" stroke="#fff4e3" stroke-width="3.7" fill="none" stroke-linecap="round"/></g></defs><use href="#life"/></svg>
       <svg viewBox="0 0 42 39" aria-hidden="true"><use href="#life"/></svg><svg viewBox="0 0 42 39" aria-hidden="true"><use href="#life"/></svg>
       </div>
+      <span id="flagStatus" hidden role="img" aria-label="Checkpoint nådd">
+       <svg viewBox="0 0 42 39" aria-hidden="true">
+        <path d="M7 35V4" stroke="#55250d" stroke-width="8" stroke-linecap="round"/>
+        <path d="M7 35V4" stroke="#ffd04a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M9 6Q16 2 24 5T39 6V27Q33 29 24 26T9 27Z" fill="#13c578" stroke="#462212" stroke-width="3"/>
+        <path d="m16 15 5 5 10-10" fill="none" stroke="#fffeda" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+       </svg>
+      </span>
+     </div>
     </div>
     <div class="tools">
       <button id="hint" class="carved" title="Ledtråd" aria-label="Visa ledtråd">
@@ -396,6 +408,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         voice(0, 0.11, 0.134, [1590, 310], 'air', 0.004);
         voice(0.047, 0.169, 0.091, [145, 247, 185]);
         break;
+      case 'checkpoint':
+        [523.25,659.26,783.99,1046.5].forEach((f,i)=>{
+          voice(.087*i,i===3?.34:.17,.09,[f,f*1.003],'triangle',.006);
+          voice(.087*i,.115,.033,[f*2,f*2.01],'sine',.003);
+        });
+        break;
+      case 'respawn':
+        bubble(0,322);bubble(.082,479);break;
       case 'hurt':
         voice(0, 0.235, 0.12, [348, 498, 278, 160], 'triangle', 0.017);
         voice(0.036, 0.259, 0.055, [731, 552, 326, 239]);
@@ -578,7 +598,7 @@ function makeLavaLevel(){
  platform(13070,351,187,{dy:103,freq:1.39});
  b=platform(13355,226,204,{dx:77,freq:1.69});item(e,'key',b.x,b.y,b);device(e,'lamp',13405);
  prop('amber',exit+209,154);
- return {index,ground,platforms,eggs,enemies,decor,mechanisms,items,vents,exit,end:exit+340,name:'Lavadalen'};
+ return {index,ground,platforms,eggs,enemies,decor,mechanisms,items,vents,checkpoint:7390,exit,end:exit+340,name:'Lavadalen'};
 }
 
 function makeLevel(index){
@@ -653,7 +673,7 @@ function makeLevel(index){
    foe(3,3450,3710,149);
    m=ledge(3880,350,205,{dy:99,freq:1.53});ledge(4135,230,238);prop('crystal',4209,76,230);
    egg(4105,230,'plain','Hoppa på hissen när den är nere. Vänta tills den lyft dig och hoppa sedan åt höger.',3690);
-   prop('crystal',4350,163,550,true);
+   prop('crystal',4140,142,550,true);
    e=egg(5240,ground,'gems','Ta en diamant i tunneln och två högt uppe. Fjädern hjälper dig.',4350);
    ledge(4590,411,303,{tunnel:true});pick('gem',4580,550,e);
    gizmo('spring',4930,ground);ledge(4655,231,195);ledge(5145,250,195);
@@ -672,7 +692,7 @@ function makeLevel(index){
  }
  const exit=isCave?9460:8980;
  prop(isCave?'crystal':'bush',exit+221,isCave?211:154);
- return {index,ground,platforms,eggs,enemies,decor,mechanisms,items,exit,end:exit+340,name:isCave?'Kristallgrottan':'Palmdalen'};
+ return {index,ground,platforms,eggs,enemies,decor,mechanisms,items,checkpoint:isCave?4285:4050,exit,end:exit+340,name:isCave?'Kristallgrottan':'Palmdalen'};
 }
 root.makeLevel=makeLevel;
 })(typeof window==='undefined'?globalThis:window);
@@ -685,7 +705,8 @@ function standing(x){return {x,y:550,vx:0,vy:0,face:1,grounded:true,stand:null,d
 class Engine{
  constructor(index,emit=()=>{}){
    this.level=root.makeLevel(index);this.time=0;this.p=standing(215);this.emit=emit;this.done=false;
-   this.inputJump=false;this.lastHelp=-10;this.atExit=false;this.camp=215;this.landingSpeed=0;
+   this.inputJump=false;this.lastHelp=-10;this.atExit=false;this.landingSpeed=0;
+   this.checkpoint=false;this.raisedAt=-10;this.retry=0;
    for(const a of this.level.enemies){
      a.fly=a.type%2===1;a.h=[80,69,65,68][a.type];a.w=[92,127,89,116][a.type];
      a.y=a.home-(a.fly?73:0);a.died=-10;
@@ -698,15 +719,16 @@ class Engine{
    const pending=this.level.eggs.filter(e=>!e.got);
    return pending.sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
  }
+ get spawnX(){return this.checkpoint?this.level.checkpoint:215}
  warp(x){
    const hp=this.p.hearts;
    this.p=standing(clamp(x,65,this.level.end-59));
-   this.p.hearts=hp;this.p.grace=1.6;this.camp=x;this.inputJump=false;this.atExit=false;
+   this.p.hearts=hp;this.p.grace=1.6;this.inputJump=false;this.atExit=false;
    this.emit('warp',this.p);
  }
  serialize(){
    const L=this.level;
-   return {done:this.done,camp:this.camp,eggs:L.eggs.map(e=>[e.got,e.open,e.progress||0]),items:L.items.map(a=>a.done),dead:L.enemies.map(a=>a.dead),gizmos:L.mechanisms.map(a=>[a.on,a.x,a.hits||0])};
+   return {done:this.done,checkpoint:this.checkpoint,hearts:this.p.hearts||3,eggs:L.eggs.map(e=>[e.got,e.open,e.progress||0]),items:L.items.map(a=>a.done),dead:L.enemies.map(a=>a.dead),gizmos:L.mechanisms.map(a=>[a.on,a.x,a.hits||0])};
  }
  restore(save){
    if(!save||!save.eggs||save.eggs.length!==10)return;
@@ -716,7 +738,11 @@ class Engine{
    L.enemies.forEach((a,i)=>a.dead=save.dead[i]);
    L.mechanisms.forEach((a,i)=>{[a.on,a.x,a.hits]=save.gizmos[i]});
    this.done=!!save.done;
-   this.p=standing(save.camp||215);this.camp=this.p.x;this.p.grace=this.p.x>300?.9:0;
+   // Migrate the old invisible camps without discarding solved puzzles.
+   this.checkpoint=save.checkpoint===true||(save.checkpoint==null&&save.camp>=L.eggs[5].base);
+   this.p=standing(this.spawnX);
+   if([1,2,3].includes(save.hearts))this.p.hearts=save.hearts;
+   this.p.grace=this.checkpoint?1.6:0;
  }
  checkSeal(e){
    if(!e||e.open||e.mode==='cool')return;
@@ -750,7 +776,7 @@ class Engine{
      // Circle against the dinosaur's body. A graze on the flame trail is harmless.
      const dx=Math.max(0,Math.abs(a.x-p.x)-27),dy=Math.max(0,a.y-p.y,p.y-(p.duck?45:85)-a.y);
      if(age>.08&&dx*dx+dy*dy<(a.r-3)**2){
-       this.hurt(a);if(this.p!==p)return
+       this.hurt(a);if(this.retry>0||this.p!==p)return
      }
    }
    for(const m of L.mechanisms){
@@ -770,10 +796,12 @@ class Engine{
 
  hurt(a){
    const p=this.p;
-   if(p.grace>0)return;
+   if(p.grace>0||this.retry>0||this.done)return;
    p.hearts--;this.emit('hurt',{x:p.x,y:p.y});
    if(p.hearts===0){
-     p.hearts=3;this.warp(this.camp);return;
+     // Let the empty hearts and the fall register before moving the camera.
+     this.retry=.78;p.vx=0;p.vy=0;p.queue=0;p.dig=0;
+     this.inputJump=false;this.emit('lost',p);return;
    }
    p.grace=1.7;p.stunned=.20;p.vx=(p.x<a.x?-1:1)*264;
    if(!p.duck){p.vy=-319;p.grounded=false;p.stand=null;p.coyote=0}
@@ -807,6 +835,15 @@ class Engine{
  }
  step(dt,input={}){
    if(this.done)return;
+   if(this.retry>0){
+     this.retry=Math.max(0,this.retry-dt);
+     if(this.retry===0){
+       for(const a of this.level.vents||[]){a.clock=-1;a.warning=0;a.active=false}
+       this.p.hearts=3;this.warp(this.spawnX);
+       this.emit('respawn',this.p);
+     }
+     return;
+   }
    this.time+=dt;
    const t=this.time,L=this.level,p=this.p,G=L.ground,dir=input.dir||0;
    const oldX=p.x,oldY=p.y;
@@ -882,7 +919,7 @@ class Engine{
      if(Math.abs(a.y-p.y)>2)continue;
      if(a.kind==='spring'||!wasGrounded&&this.landingSpeed>180)this.landOn(a);
    }
-   if(L.vents){this.lavaStep(dt,input);if(p!==this.p)return}
+   if(L.vents){this.lavaStep(dt,input);if(this.retry>0||p!==this.p)return}
    for(const a of L.enemies){
      if(a.dead)continue;
      a.x+=a.v*dt;
@@ -896,23 +933,22 @@ class Engine{
        this.emit('stomp',a);if(a.guardFor)this.checkSeal(a.guardFor);
        else if(a.guard)this.open(L.eggs.find(e=>e.guard===a));
      }else this.hurt(a);
-     if(p!==this.p)return;
+     if(this.retry>0||p!==this.p)return;
    }
    for(const a of L.items){
      if(a.done||Math.abs(p.x-a.x)>49||p.y<a.y-58||p.y-(p.duck?54:91)>a.y-12)continue;
      a.done=true;this.emit(a.what,a);
      this.checkSeal(a.e);
    }
-   let digging=false;
-   if(L.vents&&p.grounded&&p.y===G&&!crawl){
-     const safe=L.eggs.findLast(e=>e.base<=p.x&&p.x-e.base<=220);
-     if(safe&&safe.base!==this.camp){this.camp=safe.base;this.emit('camp',safe)}
+   // Only crossing the flag activates it, including a jump over it.
+   // Travelling to a hint and walking back cannot replace an earned flag.
+   if(!this.checkpoint&&p.x!==oldX&&(oldX-L.checkpoint)*(p.x-L.checkpoint)<=0){
+     this.checkpoint=true;this.raisedAt=t;
+     this.emit('checkpoint',{x:L.checkpoint+43,y:G-148});
    }
+   let digging=false;
    for(const e of L.eggs){
      if(e.got)continue;
-     if(!L.vents&&e.base<=p.x&&p.x-e.base<200&&p.grounded&&Math.abs(p.y-G)<1&&!crawl&&this.camp!==e.base){
-       this.camp=e.base;this.emit('camp',e)
-     }
      if(Math.abs(p.x-e.x)>51||p.y<e.y-60||p.y-(p.duck?55:92)>e.y-9)continue;
      if(!e.open){
 
@@ -1495,6 +1531,47 @@ class View{
     if(a.on)this.flash(x+26,yy-11,7);
   }
  }
+ flag(x,y,on,t,raisedAt){
+  const c=this.c,edge='#532610',g=this.gradient.bind(this);
+  const wave=sin(4.5*t),fly=sin(4.5*t-1.6);
+  const rise=on?1-(1-clamp((t-raisedAt)/.39,0,1))**3:0;
+  c.save();c.translate(x,y);
+  this.shade(0,2,52,.65);
+  this.rr(-7,-215,14,214,6,'#ad5523',edge,4);
+  this.rr(-4,-208,5,201,2,'#ffd168');
+  for(const yy of [-205,-27])this.rr(-10,yy,20,10,3,g(yy,10,'#fff8b6','#ffab1b'),edge,3);
+  this.rr(-23,-19,46,19,7,g(-19,19,'#fff196','#df8942','#a94821'),edge,4);
+  this.rr(-31,-9,62,11,5,g(-9,11,'#ffd679','#c7692c'),edge,3.8);
+  if(on)this.glow(0,-219,45,'#ffe660',.6+.26*wave);
+  this.mark(2,0,-218,16,g(-238,40,'#fffab0','#ffda1b','#fb8602'),edge,3.7);
+  this.flash(-4,-224,4);
+  c.translate(5,-161-36*rise);
+  const border=on?'#073e33':'#732208';
+  const bright=on?'#76fa93':'#ffce3c',middle=on?'#0ed078':'#ff791c',low=on?'#008962':'#e83719';
+  // Two folds meet at a swallowtail. The cloth stays attached to the staff.
+  c.beginPath();c.moveTo(1,1);
+  c.bezierCurveTo(39,-13+wave*4,55,17+wave*3,105,4+fly*7);
+  c.lineTo(85+fly*4,37+fly*5);c.lineTo(107,73+fly*7);
+  c.bezierCurveTo(61,87+wave*3,42,57+wave*4,1,71);
+  c.closePath();c.fillStyle=g(-7,88,bright,middle,middle,low);c.fill();
+  c.strokeStyle=border;c.lineWidth=4.5;c.stroke();
+  c.beginPath();c.moveTo(6,7);c.bezierCurveTo(35,-3+wave*4,62,23+wave*3,94,13+fly*7);
+  c.strokeStyle='#fff9baa8';c.lineWidth=4;c.stroke();
+  c.translate(41,36+wave*2);
+  if(on){
+   c.beginPath();c.moveTo(-17,-2);c.lineTo(-4,12);c.lineTo(19,-13);
+   c.lineWidth=15;c.strokeStyle='#005e48';c.stroke();
+   c.lineWidth=9;c.strokeStyle='#fffde3';c.stroke();
+   for(let j=0;j<3;j++){
+    const r=sin(t*4.9+j*2.15);
+    if(r>0)this.flash(17+45*cos(j*2.1),-13+43*sin(j*2.1),7*r);
+   }
+  }else{
+   this.mark(2,0,0,19,'#fff8d5','#ae3a0c',3);
+   this.mark(2,0,0,11,'#ffd13c',null);
+  }
+  c.restore();
+ }
  actor(p,t){
   const c=this.c,go=Math.abs(p.vx)>10,up=!p.grounded;
   if(p.grace>0&&Math.floor(t*13)%2===0)c.globalAlpha=.6;
@@ -1518,13 +1595,15 @@ class View{
  burst(what,pos){
   const x=pos.x,y=pos.y;
   let colors=['#fff477','#ffe435','#fffddd'],n=14,v=236,kind='spark';
+  if(what==='checkpoint'){colors=['#fff69c','#ffda30','#9fffc6','#fff'];kind='star';n=21;v=190}
+  if(what==='respawn'){colors=['#fff29a','#fff','#69ffd5'];n=12;v=93}
   if(what==='win'){colors=['#2be1ff','#fff987','#ff6378','#b6fa5d','#b894ff'];kind='paper';n=86;v=570}
   if(what==='step'||what==='land'){kind='dust';n=what==='land'?6:2;v=57;colors=['#fff3c1','#dbc788']}
   if(what==='hurt'||what==='wrong'){colors=['#ff6441','#ffbc48'];n=12}
   if(what==='stomp'){colors=['#fff9c1','#ffbe55','#ffe03c'];kind='star'}
   if(what==='rock'||what==='gate'){colors=['#d68b48','#f6bc67','#a36427'];kind='chip'}
   if(what==='warp'){this.snap=true;this.pop=[];return}
-  if(!['step','land','win','stomp','rock','hurt','gem','gate','key','spring','egg','wrong','switch'].includes(what))return;
+  if(!['checkpoint','respawn','step','land','win','stomp','rock','hurt','gem','gate','key','spring','egg','wrong','switch'].includes(what))return;
   for(let i=0;i<n;i++){
    const k=i/n;
    this.pop.push({x:x+(kind==='dust'?rand(-25,25):0),y:y-(kind==='dust'?0:41),v:rand(-v,v),u:kind==='paper'?rand(-990,-390):rand(-v*1.35,-v*.39),c:colors[i%colors.length],t:0,life:kind==='paper'?2.9:kind==='dust'?.27:rand(.46,.93),r:kind==='paper'?rand(4,10):rand(4,13),kind,delay:k*(kind==='paper'?.6:.081)});
@@ -1565,6 +1644,7 @@ class View{
     if(a.what==='amber'){this.amber(a.x,a.y+3,a.size,1,t);continue}
     this.sprite(a.what,a.x,553,a.size,0,a.flip,sin(t*1.35+a.x)*.011)
   }
+  if(visible(L.checkpoint,145))this.flag(L.checkpoint,L.ground,g.checkpoint,t,g.raisedAt);
   if(visible(L.exit)){
     this.sprite('gate',L.exit,559,262);
     this.glow(L.exit,435,71,'#91ffff',.43+.16*sin(t*4));
@@ -1584,7 +1664,10 @@ class View{
   }
   for(const a of L.enemies)if(visible(a.x))this.villain(a,t);
   if(L.vents)for(const a of L.vents)if(a.active&&visible(a.x))this.lavaBall(a,t);
-  this.actor(p,t);
+  if(g.retry>0){
+    const u=1-g.retry/.78;
+    this.sprite('jump',p.x-p.face*45*u,p.y-348*u+547*u*u,125,103,p.face<0,-p.face*u*.83,Math.min(1,(1-u)*2.5));
+  }else this.actor(p,t);
   if(!L.vents)for(const s of this.stars){
     const x=(s.x-this.cam*.21)%1700+this.cam;
     const a=sin(t*s.f+s.x);
@@ -1635,10 +1718,11 @@ function soundUI(){
  $('audio').setAttribute('aria-label',$('audio').title);
 }
 function ui(){
- const key=game.count+'/'+game.p.hearts+'/'+game.level.index;
+ const key=game.count+'/'+game.p.hearts+'/'+game.level.index+'/'+game.checkpoint;
  if(hud===key)return;hud=key;
  $('num').textContent=game.count;$('score').setAttribute('aria-label',game.count+' av 10 ägg');
  $('lives').setAttribute('aria-label',game.p.hearts+' av 3 hjärtan');
+ $('flagStatus').hidden=!game.checkpoint;
  Array.from($('lives').children).forEach((a,i)=>a.classList.toggle('lost',i>=game.p.hearts));
  const n=game.level.index;
   const label='Bana '+(n+1)+' · '+game.level.name;
@@ -1653,7 +1737,15 @@ function say(str,duration=2.75){
 function signals(type,obj){
  if(type==='clue')return;
  if(type==='miss'){const n=10-game.count;say(n===1?'Ett ägg kvar!':n+' ägg kvar!',2);return}
- if(type==='camp'){dirty=true;return}
+ if(type==='checkpoint'){dirty=true;say('Checkpoint!',1.55)}
+ if(type==='hurt')dirty=true;
+ if(type==='lost'){
+   release();guide=null;seekTime=0;$('tip').hidden=true;tipTimer=0;return;
+ }
+ if(type==='respawn'){
+   release();view.lift=0;dirty=true;
+   say(game.checkpoint?'Tillbaka vid flaggan!':'Tillbaka vid starten!',1.55)
+ }
  if(type==='win'){delay=1.28;dirty=true}
  if(type==='egg'&&obj===guide)guide=null;
  if(['stomp','switch','rock','gem','gate','key','egg','wrong','warp','win'].includes(type))dirty=true;
@@ -1706,7 +1798,7 @@ function where(e){
  if(!e.open||!e.riddle||e.mode==='secret')say(e.hint,game.level.index===2?7.2:4.7);
 }
 function open(mode){
- if(!game)return;
+ if(!game||game.retry>0)return;
  release();paused=true;screen=mode;$('play').inert=true;
  $('overlay').hidden=false;$('tip').hidden=true;
  $('selection').hidden=mode!=='pause';
@@ -1784,19 +1876,82 @@ function pushed(k){
  for(const v of pointers.values())if(v===k)return true;
  return false;
 }
+
+// Each finger owns its action independently. Holding still never expires.
+function dropContact(id,cancel=false){
+ const k=pointers.get(id);
+ pointers.delete(id);
+ if(!k)return;
+ if(cancel){
+   delete pulse[k];
+   if(k==='jump'&&!pushed(k))jumpPending=false;
+ }
+ if(!pushed(k))$(k).classList.remove('active');
+}
+function setContact(id,k){
+ if(pointers.get(id)===k)return;
+ dropContact(id,true);
+ pointers.set(id,k);
+ if(k){press(k);$(k).classList.add('active')}
+}
+function slide(id,point){
+ if(!pointers.has(id))return;
+ const x=point.clientX,y=point.clientY;
+ const dest=document.elementFromPoint(x,y)?.closest('[data-action]')?.dataset.action;
+ const last=pointers.get(id);
+ if(!dest&&last){
+   // Allow a little thumb drift past the rounded edge.
+   const r=$(last).getBoundingClientRect();
+   if(x>=r.left-12&&x<=r.right+12&&y>=r.top-12&&y<=r.bottom+12)return;
+ }
+ setContact(id,dest||null);
+}
+// WebKit can lose a captured pointer on a long press. On touch screens
+// use the browser's live touch list instead, including releases off the pad.
+const nativeTouch='ontouchstart' in window;
+if(nativeTouch){
+ function syncTouches(e){
+   const ending=e.type==='touchend'||e.type==='touchcancel';
+   if(ending)for(const t of e.changedTouches)dropContact('t'+t.identifier,e.type==='touchcancel');
+   const live=new Set(Array.from(e.touches,t=>'t'+t.identifier));
+   for(const id of pointers.keys())if(typeof id==='string'&&!live.has(id))dropContact(id,true);
+   if(ending||paused||suspended||!loaded)return;
+   for(const t of e.changedTouches){
+     const id='t'+t.identifier;
+     if(e.type==='touchstart'){
+       dropContact(id,true);
+       const pad=t.target.closest?.('[data-action]');
+       if(!pad)continue;
+       audioOn();setContact(id,pad.id);
+     }else if(pointers.has(id))slide(id,t);
+     else continue;
+     if(e.cancelable)e.preventDefault();
+   }
+ }
+ for(const name of ['touchstart','touchmove','touchend','touchcancel'])
+   document.addEventListener(name,syncTouches,{capture:true,passive:false});
+}
+function endPointer(e){dropContact(e.pointerId,e.type!=='pointerup')}
+function movePointer(e){
+ if(!pointers.has(e.pointerId))return;
+ if(e.buttons===0)return dropContact(e.pointerId,true);
+ slide(e.pointerId,e);
+}
+for(const name of ['pointerup','pointercancel','lostpointercapture'])
+ window.addEventListener(name,endPointer,true);
+window.addEventListener('pointermove',movePointer,true);
+window.addEventListener('pointerdown',e=>dropContact(e.pointerId,true),true);
+window.addEventListener('pointerout',e=>{if(!e.relatedTarget)endPointer(e)},true);
 for(const b of pads){
  b.addEventListener('pointerdown',e=>{
+   if(nativeTouch&&e.pointerType==='touch')return;
    if(paused||suspended||!loaded||e.button!==0)return;
-   audioOn();e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b.id);press(b.id);b.classList.add('active');
+   audioOn();e.preventDefault();
+   try{b.setPointerCapture(e.pointerId)}catch(_){}
+   setContact(e.pointerId,b.id);
  });
- b.addEventListener('pointermove',e=>{
-   if(!pointers.has(e.pointerId))return;
-   const dest=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-action]')?.dataset.action;
-   const last=pointers.get(e.pointerId);
-   if(dest&&last!==dest){delete pulse[last];pointers.set(e.pointerId,dest);press(dest)}
- });
- for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,e=>pointers.delete(e.pointerId));
- b.addEventListener('click',e=>{if(!e.detail&&e.pointerType===''&&!paused)press(b.id)});
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,endPointer);
+ b.addEventListener('click',e=>{if(!e.detail&&e.pointerType===''&&loaded&&!paused&&!suspended)press(b.id)});
 }
 window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||!loaded||suspended)return;
@@ -1826,15 +1981,15 @@ window.addEventListener('pagehide',suspend);
 window.addEventListener('pageshow',restoreVisibility);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else restoreVisibility()});
 $('play').addEventListener('contextmenu',e=>e.preventDefault());
-window.addEventListener('resize',()=>{view.resize();if(loaded)view.draw(game,0,guide)});
+window.addEventListener('orientationchange',release);
+window.addEventListener('resize',()=>{release();view.resize();if(loaded)view.draw(game,0,guide)});
 function animate(ms){
  const s=ms/1000,dt=Math.min(.09,Math.max(0,s-prev));prev=s;
  if(!paused&&!suspended&&!document.hidden){
-   const left=pushed('left'),right=pushed('right'),down=pushed('down'),jump=pushed('jump');
    for(const b of pads)b.classList.toggle('active',pushed(b.id));
    elapsed+=dt;
    while(elapsed>=1/120&&!paused){
-     game.step(1/120,{dir:Number(right)-Number(left),jump:jumpPending||jump,down});jumpPending=false;elapsed-=1/120;
+     game.step(1/120,{dir:Number(pushed('right'))-Number(pushed('left')),jump:jumpPending||pushed('jump'),down:pushed('down')});jumpPending=false;elapsed-=1/120;
    }
    if(tipTimer>0){tipTimer-=dt;if(tipTimer<=0)$('tip').hidden=true}
    if(seekTime>0){seekTime-=dt;if(seekTime<=0)guide=null}
